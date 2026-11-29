@@ -156,7 +156,7 @@ Every repository's `ci.yml` runs on `pull_request` (including `edited`, so a ret
 - Each job sets least-privilege `permissions:`.
 - Actions are pinned to major versions, and Dependabot updates `github-actions` (and the repository's own ecosystems) weekly.
 - Dependabot's `commit-message.prefix` is `chore(deps)` for every ecosystem, so its pull request titles are valid headers. Its commits carry a release-notes body, so `commitlint` skips its pull requests; they are squash merged, and only the title lands on `main`.
-- AWS access goes through GitHub OIDC roles that Jaws creates, never long-lived keys. Role ARNs are stored as repository **variables**, not secrets.
+- AWS access goes through GitHub OIDC roles that Jaws creates, never long-lived keys. The hub derives every role, so a repository stores no role ARN, as a variable or as a secret.
 
 ## Cloud infrastructure with Jaws
 
@@ -164,9 +164,9 @@ Every repository's `ci.yml` runs on `pull_request` (including `edited`, so a ret
 
 How a project uses Jaws:
 
-1. **Onboard the project to Jaws.** Onboarding is one reviewed change to `config/projects.yaml` in the `jaws` repository, registered under the project's GitHub organization. It creates the project's CI roles (plan, apply, and preview, release or task as the project type needs), its state prefix in the shared state bucket, and its guardrails.
+1. **Onboard the project to Jaws.** Onboarding is one reviewed change to the hub's `config/projects.yaml`, in `JWall-Engineering/platform`, under the project's GitHub owner. It creates the project's CI roles (plan, apply, and preview, release or task as the project type needs), its state prefix in the shared state bucket, and its guardrails.
 2. **Declare the infrastructure in a `jaws.yaml`** at the repository root, following the Jaws schema: `version`, `project`, `repository`, the required `tags`, and then `components` (for example `task-runner`, `dataset`, `container-image`, `lichess-bot`, `databricks-workspace`) or `domain` and `site` for a static site. The `jaws` CLI derives everything else (region, account, networking, names, state, roles). See [braveheart's `jaws.yaml`](https://github.com/Braveheart-Chess/braveheart/blob/main/jaws.yaml) for a working example.
-3. **Run it from CI** by calling the Jaws reusable workflows (for example `site-plan.yml`, `site-deploy.yml`, `remote-task.yml`), pinned to an exact Jaws tag that Dependabot bumps. Role ARNs go in repository **variables**. Pass secrets to Jaws workflows by name; `secrets: inherit` only reaches callers inside the `Jaws-Platform` organization.
+3. **Run it from CI** by calling the hub's reusable workflows (for example `JWall-Engineering/platform/.github/workflows/site-plan.yml@live`), always at `@live`. The repository names no Jaws version, and Dependabot bumps nothing of Jaws's. It needs no role variable, because the hub derives every role. Pass secrets by name, since `secrets: inherit` stops at an organization. A repository whose workflows post comments, today a site, has the hub's comments App (`jwall-engineering-comments`) installed and holds its key as the secret `COMMENTS_APP_PRIVATE_KEY`.
 
 Rules:
 
@@ -232,13 +232,13 @@ Agent:
 - [ ] Scaffold and push `chore(<scope>): initial scaffold` to `main`. This is the only direct push, ever.
 - [ ] Add commitlint (with the repository's `SCOPES` and fixtures), the pre-commit hook, the pull request template, the issue forms, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` and CI, via a pull request.
 - [ ] Add the Release Please config and workflow, via a pull request.
-- [ ] If the repository needs cloud infrastructure, add its `jaws.yaml` and the Jaws reusable workflows, via a pull request, once the project is onboarded to Jaws.
+- [ ] If the repository needs cloud infrastructure, add its `jaws.yaml` and callers of the hub's reusable workflows at `@live`, via a pull request, once the project is onboarded in the hub. If its workflows post comments, install `jwall-engineering-comments` on it and set the secret `COMMENTS_APP_PRIVATE_KEY`.
 - [ ] Run `scripts/apply-repo-settings.sh <ORG>/<REPO>` to apply the merge settings, the labels and the `main` ruleset.
 - [ ] Verify that a commit without a scope fails CI, a multi-line commit fails CI, a one-line commit with a co-author trailer passes, and a pull request title with an unknown scope fails.
 
 Owner:
 
-- [ ] If the repository needs cloud infrastructure, onboard the project to Jaws.
+- [ ] If the repository needs cloud infrastructure, onboard the project in the hub's `config/projects.yaml`.
 - [ ] Check that the organization's release bot is installed on the repository. It is when the App is installed on all repositories.
 - [ ] Set the repository's social preview from the branding repository.
 - [ ] Merge the first Release Please pull request to cut `v0.1.0`.

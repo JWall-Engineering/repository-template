@@ -65,7 +65,7 @@ Update `profile/README.md` whenever a repository or an App is added or retired.
 - **Settings:** no webhook; repository permissions Contents read and write, and Pull requests read and write (Metadata read is implied); installed on **all repositories**, so every new repository gets it without a step.
 - **Logo:** the organization avatar from the branding repository.
 - **Older organizations.** Braveheart-Chess, Jaws-Platform and the personal account still use `<org>-release-bot` Apps from before this rule. Renaming an App can change its slug and so its bot login, so each rename is its own change, together with every document that names the old login. Rulesets refer to Apps by ID and are unaffected.
-- Other Apps follow the same pattern: one App per purpose, owned by the organization, listed in the profile. For example, `jaws-platform-comments` posts the Jaws plan and preview comments and is installed in every organization that uses Jaws sites.
+- Other Apps follow the same pattern: one App per purpose, owned by the organization, listed in the profile. For example, `jwall-engineering-comments` (JWall Engineering Comments) posts the plan and preview comments and is installed on the repositories of every organization that uses Jaws sites, not `jaws-platform-comments`.
 
 ## Organization secrets and variables
 
@@ -82,16 +82,16 @@ gh secret set RELEASE_BOT_PRIVATE_KEY --org <Org-Name> --visibility all < <org>-
 ```
 
 - The names are the same in every organization, so every workflow is identical across organizations; only the App behind the secrets differs.
-- Anything specific to one repository stays on that repository: AWS role ARNs from Jaws are repository **variables** (they aren't sensitive), and a token only one repository uses is a repository secret.
+- Anything specific to one repository stays on that repository: a token only one repository uses is a repository secret, and so is the key of the comments App (`COMMENTS_APP_PRIVATE_KEY`) on a repository whose workflows post comments. A repository holds no AWS role variable, because the hub derives every role.
 - Runtime secrets for deployed infrastructure live in AWS through Jaws, not in GitHub.
 - Rotate a key by generating a new one on the App, updating `RELEASE_BOT_PRIVATE_KEY`, and then deleting the old key from the App.
 
 ## Cloud infrastructure with Jaws
 
-**MUST:** all cloud infrastructure for every project is created and managed by [Jaws](https://github.com/Jaws-Platform/jaws). No organization or repository keeps its own Terraform, state backends, OIDC providers, IAM roles or hand-made resources.
+**MUST:** all cloud infrastructure for every project is created and managed by [Jaws](https://github.com/Jaws-Platform/jaws). No organization or repository keeps its own Terraform, state backends, OIDC providers, IAM roles or hand-made resources. The one exception is the hub's `owner/` folders, until `jaws bootstrap` replaces them.
 
 - Jaws standardizes governance, tagging, cost allocation, state and least-privilege CI roles across every project, so a new project starts with all of it.
-- Each repository that needs infrastructure is onboarded in Jaws's `config/projects.yaml`, registered under its organization, and declares what it needs in a `jaws.yaml` at its root. The `Organization` and `Repository` tags tie every resource and every dollar back to the organization and repository that own it.
+- Each repository that needs infrastructure is onboarded by one reviewed change to the hub's `config/projects.yaml`, in `JWall-Engineering/platform`, under the project's GitHub owner, and declares what it needs in a `jaws.yaml` at its root. The `Organization` and `Repository` tags tie every resource and every dollar back to the organization and repository that own it.
 - If the project needs something Jaws doesn't do, it becomes a feature request on Jaws, not a workaround in the project.
 
 The details for a repository are in [repository-conventions.md](repository-conventions.md#cloud-infrastructure-with-jaws).
@@ -111,7 +111,7 @@ Owner (these need the GitHub web UI or owner credentials):
 - [ ] Create the organization `<Org-Name>` on the free plan, with `jwallace145` as owner, and apply the [organization settings](#organization-settings).
 - [ ] Create the GitHub App `<Org Name> Releases` (slug `<org>-releases`), owned by the organization, with the [release bot settings](#release-bot). Install it on all repositories and generate a private key.
 - [ ] Set the organization secrets `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY`, with access for all repositories.
-- [ ] If any repository will use Jaws sites, install `jaws-platform-comments` on the organization.
+- [ ] If any repository will use Jaws sites, install `jwall-engineering-comments` (JWall Engineering Comments) on those repositories, not `jaws-platform-comments`.
 - [ ] Once the branding exists, set the organization picture and the App's logo to the avatar.
 
 Agent (each repository with the [new repository checklist](repository-conventions.md#new-repository-checklist)):
@@ -119,5 +119,5 @@ Agent (each repository with the [new repository checklist](repository-convention
 - [ ] Create `<project>-branding`: the source artwork and fonts, the render script, every standard asset, the published-paths table, the palette and the README header block.
 - [ ] Create `.github`: `profile/README.md` with the banner, what the project is, and the repository and App tables.
 - [ ] Create the project repositories, each with its own scopes, opening its README with the standard header.
-- [ ] For each repository that needs infrastructure, prepare its Jaws onboarding change and its `jaws.yaml` for the owner to review.
+- [ ] For each repository that needs infrastructure, prepare its onboarding change to the hub's `config/projects.yaml` (in `JWall-Engineering/platform`) and its `jaws.yaml` for the owner to review.
 - [ ] Update `profile/README.md` with every repository created.
