@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/jwallace145/repository-template/compare/v0.1.0...v0.2.0) (2026-11-30)
+
+
+### Features
+
+* **conventions:** add the security settings every repository turns on ([#9](https://github.com/jwallace145/repository-template/issues/9)) ([9ea637c](https://github.com/jwallace145/repository-template/commit/9ea637c8b35ccc41bf1e43e52a40b30cb47e0116))
+* **conventions:** pin actions to full commit shas, not major versions ([#11](https://github.com/jwallace145/repository-template/issues/11)) ([06e4091](https://github.com/jwallace145/repository-template/commit/06e4091df64769887d49d208a59620369b7b5cce))
+
 ## 0.1.0 (2026-11-22)
 
 
