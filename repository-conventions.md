@@ -142,6 +142,24 @@ Branch ruleset on `main`:
 - Block force pushes and deletion
 - No bypass actors
 
+## Security settings
+
+**MUST:** every repository has the settings below. `scripts/apply-repo-settings.sh` applies them, with the merge settings and the ruleset.
+
+| Setting | Value |
+| --- | --- |
+| Secret scanning | On |
+| Push protection | On |
+| Dependabot alerts | On |
+| Approval for fork pull request workflows | Required for all external contributors |
+| Default workflow token permission | Read |
+| Allow GitHub Actions to create and approve pull requests | Off |
+
+- Push protection stops a credential before it is pushed. That matters most in a public repository, where a pushed secret is a published one.
+- GitHub's default holds only a first-time contributor's fork for approval. Anyone with one merged pull request could otherwise run a changed workflow before anybody has read it.
+- Release Please opens its pull requests with the release bot's token, so nothing needs `GITHUB_TOKEN` to create or approve one.
+- Secret scanning, push protection and the fork approval setting are a public repository's. On a private repository the script skips them: secret scanning is a paid feature there, and GitHub keeps a separate setting for a private repository's forks.
+
 ## CI baseline
 
 Every repository's `ci.yml` runs on `pull_request` (including `edited`, so a retitled pull request is checked again) with these jobs, plus whatever build and test jobs the repository's brief adds.
@@ -233,7 +251,7 @@ Agent:
 - [ ] Add commitlint (with the repository's `SCOPES` and fixtures), the pre-commit hook, the pull request template, the issue forms, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` and CI, via a pull request.
 - [ ] Add the Release Please config and workflow, via a pull request.
 - [ ] If the repository needs cloud infrastructure, add its `jaws.yaml` and callers of the hub's reusable workflows at `@live`, via a pull request, once the project is onboarded in the hub. If its workflows post comments, install `jwall-engineering-comments` on it and set the secret `COMMENTS_APP_PRIVATE_KEY`.
-- [ ] Run `scripts/apply-repo-settings.sh <ORG>/<REPO>` to apply the merge settings, the labels and the `main` ruleset.
+- [ ] Run `scripts/apply-repo-settings.sh <ORG>/<REPO>` to apply the merge settings, the labels, the security settings and the `main` ruleset.
 - [ ] Verify that a commit without a scope fails CI, a multi-line commit fails CI, a one-line commit with a co-author trailer passes, and a pull request title with an unknown scope fails.
 
 Owner:

@@ -99,6 +99,7 @@ The details for a repository are in [repository-conventions.md](repository-conve
 ## Organization settings
 
 - Require two-factor authentication for members.
+- New repositories get secret scanning and push protection by default, so a repository is covered before `scripts/apply-repo-settings.sh` has run on it. Every other security setting is a repository's: see the [security settings](repository-conventions.md#security-settings).
 - The default branch name for new repositories is `main`.
 - Set the organization picture to the avatar, and the display name, description and URL to match the profile.
 

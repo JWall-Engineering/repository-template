@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Applies the repository conventions to a repository with the GitHub CLI:
-# merge methods, the squash commit format, the issue labels, and the ruleset
-# on main. Run it once, after the conventions pull request has merged and CI
+# merge methods, the squash commit format, the issue labels, the security
+# settings, and the ruleset on main. Run it once, after the conventions pull request has merged and CI
 # has run at least once (a ruleset can only require checks that exist), and
 # again whenever the list of required checks below changes.
 #
@@ -36,6 +36,29 @@ gh label create enhancement --repo "$REPO" --force --color a2eeef \
   --description "A new capability or a change in behavior" > /dev/null
 gh label create task --repo "$REPO" --force --color c5def5 \
   --description "Work that changes no behavior: refactor, docs, CI, tests, upkeep" > /dev/null
+
+echo "==> Security settings"
+# A read-only GITHUB_TOKEN by default, and Actions cannot create or approve
+# pull requests: Release Please uses the release bot's token.
+gh api -X PUT "repos/$REPO/actions/permissions/workflow" \
+  -f default_workflow_permissions=read \
+  -F can_approve_pull_request_reviews=false \
+  > /dev/null
+gh api -X PUT "repos/$REPO/vulnerability-alerts" > /dev/null
+
+# Secret scanning and push protection are free on public repositories only,
+# and the approval setting for fork pull requests exists only there.
+if [[ "$(gh api "repos/$REPO" --jq .visibility)" == "public" ]]; then
+  gh api -X PATCH "repos/$REPO" \
+    -f 'security_and_analysis[secret_scanning][status]=enabled' \
+    -f 'security_and_analysis[secret_scanning_push_protection][status]=enabled' \
+    > /dev/null
+  gh api -X PUT "repos/$REPO/actions/permissions/fork-pr-contributor-approval" \
+    -f approval_policy=all_external_contributors \
+    > /dev/null
+else
+  echo "    private repository: secret scanning and the fork approval setting are skipped"
+fi
 
 echo "==> Ruleset on main"
 existing_id="$(gh api "repos/$REPO/rulesets" --jq '.[] | select(.name == "main") | .id' || true)"
