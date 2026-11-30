@@ -14,7 +14,7 @@ set -euo pipefail
 REPO="${1:-jwallace145/repository-template}"
 IS_TEMPLATE="${IS_TEMPLATE:-false}"
 
-# Every job in .github/workflows/ci.yml. Add the repository's own jobs here.
+# Every job in .github/workflows/ci.yml and pr-title.yml. Add the repository's own jobs here.
 REQUIRED_CHECKS=(commitlint pr-title commitlint-rules)
 
 echo "==> Merge methods, squash commit format, auto-delete head branches ($REPO)"
