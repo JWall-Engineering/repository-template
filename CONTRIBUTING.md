@@ -68,7 +68,7 @@ CI runs these jobs on every pull request, and all of them are required on `main`
 | --- | --- |
 | `commitlint` | Every commit in the range `base..head`, so rebase-merged commits are all checked |
 | `pr-title` | The title, through the same commitlint config as a commit |
-| `commitlint-rules` | Unit tests for the local rules, the scopes table, and the fixture messages |
+| `commitlint-rules` | Unit tests for the local rules, the scopes table, the fixture messages, and the check that every action is pinned to a commit SHA |
 
 ## Issues
 
