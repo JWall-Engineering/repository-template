@@ -168,11 +168,13 @@ Every repository's `ci.yml` runs on `pull_request` (including `edited`, so a ret
 | --- | --- |
 | `commitlint` | Every commit in base..head |
 | `pr-title` | The title, through the same commitlint config as a commit |
-| `commitlint-rules` | `npm test`: the local rules, the scopes table and the fixtures |
+| `commitlint-rules` | `npm test`: the local rules, the scopes table, the fixtures, and the check that every action is pinned |
 | repo-specific | Build, lint, test, as the repository's brief defines |
 
 - Each job sets least-privilege `permissions:`.
-- Actions are pinned to major versions, and Dependabot updates `github-actions` (and the repository's own ecosystems) weekly.
+- Every action a repository doesn't own is pinned to a full commit SHA, with its version in a comment beside it: `uses: actions/checkout@<40-character sha> # v7.0.1`. A tag or a branch can be moved to other code, and a commit can't. `npm test` fails on a reference by tag or branch, and on a SHA with no version beside it (`tools/workflows/`).
+- The one exception is the hub's reusable workflows, which a project calls at `@live` so that it names no Jaws version ([Cloud infrastructure with Jaws](#cloud-infrastructure-with-jaws)).
+- Dependabot updates `github-actions` (and the repository's own ecosystems) weekly. It rewrites a pinned SHA and its version comment together.
 - Dependabot's `commit-message.prefix` is `chore(deps)` for every ecosystem, so its pull request titles are valid headers. Its commits carry a release-notes body, so `commitlint` skips its pull requests; they are squash merged, and only the title lands on `main`.
 - AWS access goes through GitHub OIDC roles that Jaws creates, never long-lived keys. The hub derives every role, so a repository stores no role ARN, as a variable or as a secret.
 
@@ -217,12 +219,12 @@ jobs:
       release_created: ${{ steps.rp.outputs.release_created }}
       tag_name: ${{ steps.rp.outputs.tag_name }}
     steps:
-      - uses: actions/create-github-app-token@v3
+      - uses: actions/create-github-app-token@<sha> # <version>
         id: app-token
         with:
           client-id: ${{ secrets.RELEASE_BOT_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
-      - uses: googleapis/release-please-action@v5
+      - uses: googleapis/release-please-action@<sha> # <version>
         id: rp
         with:
           token: ${{ steps.app-token.outputs.token }}
@@ -248,11 +250,11 @@ Agent:
 
 - [ ] Decide the repository's scopes with the owner before writing anything else.
 - [ ] Scaffold and push `chore(<scope>): initial scaffold` to `main`. This is the only direct push, ever.
-- [ ] Add commitlint (with the repository's `SCOPES` and fixtures), the pre-commit hook, the pull request template, the issue forms, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` and CI, via a pull request.
+- [ ] Add commitlint (with the repository's `SCOPES` and fixtures), the pre-commit hook, the pull request template, the issue forms, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, CI and the pinned-actions check (`tools/workflows/`), via a pull request.
 - [ ] Add the Release Please config and workflow, via a pull request.
 - [ ] If the repository needs cloud infrastructure, add its `jaws.yaml` and callers of the hub's reusable workflows at `@live`, via a pull request, once the project is onboarded in the hub. If its workflows post comments, install `jwall-engineering-comments` on it and set the secret `COMMENTS_APP_PRIVATE_KEY`.
 - [ ] Run `scripts/apply-repo-settings.sh <ORG>/<REPO>` to apply the merge settings, the labels, the security settings and the `main` ruleset.
-- [ ] Verify that a commit without a scope fails CI, a multi-line commit fails CI, a one-line commit with a co-author trailer passes, and a pull request title with an unknown scope fails.
+- [ ] Verify that a commit without a scope fails CI, a multi-line commit fails CI, a one-line commit with a co-author trailer passes, a pull request title with an unknown scope fails, and an action referenced by a tag fails `npm test`.
 
 Owner:
 
