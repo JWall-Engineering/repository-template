@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/jwallace145/repository-template/compare/v0.2.0...v0.3.0) (2026-11-30)
+
+
+### Features
+
+* **conventions:** turn on dependabot security updates in every repository ([#13](https://github.com/jwallace145/repository-template/issues/13)) ([f14999a](https://github.com/jwallace145/repository-template/commit/f14999ab888d8e7087c9b65610d3b528a86a3106))
+
 ## [0.2.0](https://github.com/jwallace145/repository-template/compare/v0.1.0...v0.2.0) (2026-11-30)
 
 
