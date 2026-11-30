@@ -162,14 +162,19 @@ Branch ruleset on `main`:
 
 ## CI baseline
 
-Every repository's `ci.yml` runs on `pull_request` (including `edited`, so a retitled pull request is checked again) with these jobs, plus whatever build and test jobs the repository's brief adds.
+Every repository runs two workflows on `pull_request`, with these jobs, plus whatever build and test jobs the repository's brief adds to `ci.yml`:
 
-| Job | Checks |
-| --- | --- |
-| `commitlint` | Every commit in base..head |
-| `pr-title` | The title, through the same commitlint config as a commit |
-| `commitlint-rules` | `npm test`: the local rules, the scopes table, the fixtures, and the check that every action is pinned |
-| repo-specific | Build, lint, test, as the repository's brief defines |
+- **`ci.yml`** runs on `opened`, `synchronize` and `reopened`, never on `edited`.
+- **`pr-title.yml`** runs on those and on `edited`, so a retitled pull request is checked again. It is the only workflow that runs on `edited`, in its own concurrency group, `pr-title-<number>`.
+
+GitHub judges a required check by the newest run of its workflow. An `edited` run of a `ci.yml` whose job calls a reusable workflow leaves that workflow's nested checks unreported, and the pull request reads as blocked, for example on a site's `plan / plan / jwall plan`. With the title check in its own workflow, an edit of the title or the body re-runs it alone.
+
+| Job | Workflow | Checks |
+| --- | --- | --- |
+| `commitlint` | `ci.yml` | Every commit in base..head |
+| `pr-title` | `pr-title.yml` | The title, through the same commitlint config as a commit |
+| `commitlint-rules` | `ci.yml` | `npm test`: the local rules, the scopes table, the fixtures, and the check that every action is pinned |
+| repo-specific | `ci.yml` | Build, lint, test, as the repository's brief defines |
 
 - Each job sets least-privilege `permissions:`.
 - Every action a repository doesn't own is pinned to a full commit SHA, with its version in a comment beside it: `uses: actions/checkout@<40-character sha> # v7.0.1`. A tag or a branch can be moved to other code, and a commit can't. `npm test` fails on a reference by tag or branch, and on a SHA with no version beside it (`tools/workflows/`).
@@ -250,7 +255,7 @@ Agent:
 
 - [ ] Decide the repository's scopes with the owner before writing anything else.
 - [ ] Scaffold and push `chore(<scope>): initial scaffold` to `main`. This is the only direct push, ever.
-- [ ] Add commitlint (with the repository's `SCOPES` and fixtures), the pre-commit hook, the pull request template, the issue forms, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, CI and the pinned-actions check (`tools/workflows/`), via a pull request.
+- [ ] Add commitlint (with the repository's `SCOPES` and fixtures), the pre-commit hook, the pull request template, the issue forms, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, CI (`ci.yml`, and `pr-title.yml`, the only workflow on `edited`) and the pinned-actions check (`tools/workflows/`), via a pull request.
 - [ ] Add the Release Please config and workflow, via a pull request.
 - [ ] If the repository needs cloud infrastructure, add its `jaws.yaml` and callers of the hub's reusable workflows at `@live`, via a pull request, once the project is onboarded in the hub. If its workflows post comments, install `jwall-engineering-comments` on it and set the secret `COMMENTS_APP_PRIVATE_KEY`.
 - [ ] Run `scripts/apply-repo-settings.sh <ORG>/<REPO>` to apply the merge settings, the labels, the security settings and the `main` ruleset.
