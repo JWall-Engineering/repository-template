@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/JWall-Engineering/repository-template/compare/v0.3.0...v0.4.0) (2026-11-30)
+
+
+### Features
+
+* **conventions:** name JWall Engineering LLC as every repository's copyright holder ([#16](https://github.com/JWall-Engineering/repository-template/issues/16)) ([8e1eb85](https://github.com/JWall-Engineering/repository-template/commit/8e1eb8594386540216696fbe98fa96a67a91be72))
+
 ## [0.3.0](https://github.com/jwallace145/repository-template/compare/v0.2.0...v0.3.0) (2026-11-30)
 
 
