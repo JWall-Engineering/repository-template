@@ -1,8 +1,8 @@
 # repository-template
 
-[![GitHub release](https://img.shields.io/github/v/release/jwallace145/repository-template?label=release)](https://github.com/jwallace145/repository-template/releases/latest)
-[![CI](https://github.com/jwallace145/repository-template/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/jwallace145/repository-template/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/jwallace145/repository-template/blob/main/LICENSE)
+[![GitHub release](https://img.shields.io/github/v/release/JWall-Engineering/repository-template?label=release)](https://github.com/JWall-Engineering/repository-template/releases/latest)
+[![CI](https://github.com/JWall-Engineering/repository-template/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/JWall-Engineering/repository-template/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/JWall-Engineering/repository-template/blob/main/LICENSE)
 
 The standard every one of my projects starts from: how its GitHub organization is set up, how each repository in it works, and a working copy of every file those rules call for. The repository follows its own conventions, so what's here is known to pass its own CI.
 
@@ -33,6 +33,6 @@ The standard every one of my projects starts from: how its GitHub organization i
 
 The two conventions documents, this README and `CHANGELOG.md` belong to this repository only; a new repository writes its own README and lets Release Please create its changelog.
 
-What changed in each version of the conventions is in [CHANGELOG.md](CHANGELOG.md), which Release Please writes from the commits; pin a project to a [release](https://github.com/jwallace145/repository-template/releases) when it needs to say which version of the conventions it follows.
+What changed in each version of the conventions is in [CHANGELOG.md](CHANGELOG.md), which Release Please writes from the commits; pin a project to a [release](https://github.com/JWall-Engineering/repository-template/releases) when it needs to say which version of the conventions it follows.
 
 Contribution rules are in [CONTRIBUTING.md](CONTRIBUTING.md); the rules for coding agents are in [AGENTS.md](AGENTS.md).
