@@ -251,7 +251,7 @@ Then one paragraph that says what the repository is and which project it belongs
 
 ## New repository checklist
 
-Public repositories use the MIT license, with the copyright holder taken from `git config user.name`. Every repository ships `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, `LICENSE`, `.github/CODEOWNERS`, `.github/dependabot.yml`, the pull request template and the issue forms.
+In every repository of every organization, the copyright holder is JWall Engineering LLC: `Copyright (c) <year> JWall Engineering LLC`. Public repositories use the MIT license; private repositories ship an all-rights-reserved notice that grants no license. Every repository ships `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, `LICENSE`, `.github/CODEOWNERS`, `.github/dependabot.yml`, the pull request template and the issue forms.
 
 Agent:
 
