@@ -9,7 +9,7 @@ Working examples: [Braveheart-Chess](https://github.com/Braveheart-Chess) and [J
 ## When a project gets an organization
 
 - A project gets its own organization once it has more than one repository, or its own brand, releases or infrastructure. Braveheart-Chess holds the engine, its trainer, its self-play data, its Lichess bot and its Homebrew tap; Jaws-Platform holds the platform and its Terraform module families.
-- A single-repository project or an experiment stays on my personal account, `jwallace145`, and moves into a new organization when it grows a second repository. Transferring a repository keeps redirects from the old URL.
+- A single-repository project or an experiment stays on the owner's personal account, `jwallace145`, and moves into a new organization when it grows a second repository. Transferring a repository keeps redirects from the old URL.
 - Everything that belongs to the project lives in its organization, so its repositories, bot, secrets and branding sit in one place, and it can be shared or handed over as a unit.
 
 ## Naming
@@ -61,7 +61,7 @@ Update `profile/README.md` whenever a repository or an App is added or retired.
 **MUST:** every organization owns one release bot, a GitHub App named `<Org Name> Releases` (slug `<org>-releases`), and every repository's Release Please workflow uses it. Its commits and pull requests are authored by `<org>-releases[bot]`: the login is the slug plus the `[bot]` GitHub adds, so a name ending in "bot" would read `release-bot[bot]`.
 
 - Release pull requests opened with `GITHUB_TOKEN` don't trigger CI. A pull request opened by an App does, so release pull requests get the same checks as any other.
-- The App is owned by the organization, not by my personal account, so its reach ends at the organization's boundary and it moves with the organization.
+- The App is owned by the organization, not by the owner's personal account, so its reach ends at the organization's boundary and it moves with the organization.
 - **Settings:** no webhook; repository permissions Contents read and write, and Pull requests read and write (Metadata read is implied); installed on **all repositories**, so every new repository gets it without a step.
 - **Logo:** the organization avatar from the branding repository.
 - **Older organizations.** Braveheart-Chess, Jaws-Platform and the personal account still use `<org>-release-bot` Apps from before this rule. Renaming an App can change its slug and so its bot login, so each rename is its own change, together with every document that names the old login. Rulesets refer to Apps by ID and are unaffected.

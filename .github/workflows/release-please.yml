@@ -26,8 +26,8 @@ jobs:
     steps:
       # A GitHub App token, not GITHUB_TOKEN, so the release pull request is
       # authored by the release bot and CI runs on it. In an organization the
-      # secrets are organization secrets for the org's own bot; this repository
-      # is on a personal account, so they are repository secrets.
+      # secrets are organization secrets for the org's own release App; a
+      # repository on a personal account sets them as repository secrets.
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app-token
         with:

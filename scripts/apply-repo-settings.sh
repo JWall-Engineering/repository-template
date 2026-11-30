@@ -11,7 +11,7 @@
 # repository is one, project repositories are not.
 set -euo pipefail
 
-REPO="${1:-jwallace145/repository-template}"
+REPO="${1:-JWall-Engineering/repository-template}"
 IS_TEMPLATE="${IS_TEMPLATE:-false}"
 
 # Every job in .github/workflows/ci.yml and pr-title.yml. Add the repository's own jobs here.
