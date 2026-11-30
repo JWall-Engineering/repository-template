@@ -45,6 +45,9 @@ gh api -X PUT "repos/$REPO/actions/permissions/workflow" \
   -F can_approve_pull_request_reviews=false \
   > /dev/null
 gh api -X PUT "repos/$REPO/vulnerability-alerts" > /dev/null
+# Security updates act on the alerts, so they are turned on after them:
+# Dependabot opens the pull request for an alert it can fix.
+gh api -X PUT "repos/$REPO/automated-security-fixes" > /dev/null
 
 # Secret scanning and push protection are free on public repositories only,
 # and the approval setting for fork pull requests exists only there.

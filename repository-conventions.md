@@ -151,11 +151,13 @@ Branch ruleset on `main`:
 | Secret scanning | On |
 | Push protection | On |
 | Dependabot alerts | On |
+| Dependabot security updates | On |
 | Approval for fork pull request workflows | Required for all external contributors |
 | Default workflow token permission | Read |
 | Allow GitHub Actions to create and approve pull requests | Off |
 
 - Push protection stops a credential before it is pushed. That matters most in a public repository, where a pushed secret is a published one.
+- An alert only reports a vulnerable dependency. With security updates on, Dependabot also opens the pull request that fixes it, when a patched version exists. That covers the dependencies of dependencies, which the weekly updates in `.github/dependabot.yml` don't follow. The pull request takes its title prefix from that file, so it is `chore(deps): Bump ...` like any other.
 - GitHub's default holds only a first-time contributor's fork for approval. Anyone with one merged pull request could otherwise run a changed workflow before anybody has read it.
 - Release Please opens its pull requests with the release bot's token, so nothing needs `GITHUB_TOKEN` to create or approve one.
 - Secret scanning, push protection and the fork approval setting are a public repository's. On a private repository the script skips them: secret scanning is a paid feature there, and GitHub keeps a separate setting for a private repository's forks.
