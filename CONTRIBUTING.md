@@ -70,6 +70,8 @@ CI runs these jobs on every pull request, and all of them are required on `main`
 | `pr-title` | The title, through the same commitlint config as a commit |
 | `commitlint-rules` | Unit tests for the local rules, the scopes table, the fixture messages, and the check that every action is pinned to a commit SHA |
 
+`pr-title` runs in its own workflow, `pr-title.yml`, the only one that runs when a pull request is edited, so an edit re-runs it alone. `ci.yml` runs the other two, and never on `edited`.
+
 ## Issues
 
 Open issues from the forms: **Bug**, **Feature** or **Task**. Blank issues are off.

@@ -22,7 +22,8 @@ The standard every one of my projects starts from: how its GitHub organization i
 | `tools/workflows/` | The check that every action under `.github/` is pinned to a full commit SHA with its version beside it, with unit tests |
 | `tests/commitlint/`, `scripts/test-commitlint.sh` | Fixture messages that must pass or fail, and their runner |
 | `package.json`, `.pre-commit-config.yaml` | commitlint and the local `commit-msg` hook |
-| `.github/workflows/ci.yml` | The `commitlint`, `pr-title` and `commitlint-rules` jobs |
+| `.github/workflows/ci.yml` | The `commitlint` and `commitlint-rules` jobs, never on `edited` |
+| `.github/workflows/pr-title.yml` | The `pr-title` job, the only one that runs when a pull request is edited |
 | `.github/workflows/release-please.yml`, `release-please-config.json`, `.release-please-manifest.json`, `version.txt` | Release Please with the release bot |
 | `.github/pull_request_template.md` | The one pull request template |
 | `.github/ISSUE_TEMPLATE/` | The Bug, Feature and Task forms, with blank issues off |
