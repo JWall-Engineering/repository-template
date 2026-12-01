@@ -69,22 +69,30 @@ Update `profile/README.md` whenever a repository or an App is added or retired.
 
 ## Organization secrets and variables
 
-**MUST:** credentials that every repository needs are **organization** secrets with access for all repositories, set once per organization. They are never copied into repository secrets.
+### Release bot secrets
+
+**MUST:** the release bot's keys are secrets of each repository's **`release` environment**, never organization secrets and never plain repository secrets. The environment deploys from `main` only, so a workflow on a branch or a pull request can't read them, and any collaborator with the write role can push a branch. Only the `release-please` job runs in it.
 
 | Secret | Value |
 | --- | --- |
 | `RELEASE_BOT_CLIENT_ID` | The release bot's client ID |
 | `RELEASE_BOT_PRIVATE_KEY` | The full contents of one of the release bot's `.pem` private keys |
 
+For each repository, once its `scripts/apply-repo-settings.sh` has created the `release` environment (the `main`-only rule must exist before a key goes in):
+
 ```sh
-gh secret set RELEASE_BOT_CLIENT_ID   --org <Org-Name> --visibility all --body "<client-id>"
-gh secret set RELEASE_BOT_PRIVATE_KEY --org <Org-Name> --visibility all < <org>-releases.private-key.pem
+gh secret set RELEASE_BOT_CLIENT_ID   -R <Org-Name>/<repo> --env release --body "<client-id>"
+gh secret set RELEASE_BOT_PRIVATE_KEY -R <Org-Name>/<repo> --env release < <org>-releases.private-key.pem
 ```
 
-- The names are the same in every organization, so every workflow is identical across organizations; only the App behind the secrets differs.
+- The names are the same in every repository, so every workflow is identical; only the App behind the secrets differs.
+- Keep the `.pem` file somewhere only you can read: a new repository needs it.
+- Rotate a key by generating a new one on the App, setting `RELEASE_BOT_PRIVATE_KEY` again in every repository's `release` environment, and then deleting the old key from the App.
+
+### Other secrets
+
 - Anything specific to one repository stays on that repository: a token only one repository uses is a repository secret, and so is the key of the comments App (`COMMENTS_APP_PRIVATE_KEY`) on a repository whose workflows post comments. A repository holds no AWS role variable, because the hub derives every role.
 - Runtime secrets for deployed infrastructure live in AWS through Jaws, not in GitHub.
-- Rotate a key by generating a new one on the App, updating `RELEASE_BOT_PRIVATE_KEY`, and then deleting the old key from the App.
 
 ## Cloud infrastructure with Jaws
 
@@ -111,7 +119,7 @@ Owner (these need the GitHub web UI or owner credentials):
 
 - [ ] Create the organization `<Org-Name>` on the free plan, with `jwallace145` as owner, and apply the [organization settings](#organization-settings).
 - [ ] Create the GitHub App `<Org Name> Releases` (slug `<org>-releases`), owned by the organization, with the [release bot settings](#release-bot). Install it on all repositories and generate a private key.
-- [ ] Set the organization secrets `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY`, with access for all repositories.
+- [ ] Keep the release bot's `.pem` key safe, and set `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY` in each repository's `release` environment ([release bot secrets](#release-bot-secrets)). Never as organization secrets.
 - [ ] Create the organization's GitHub Projects board, named as the owner chooses, with the Status values `BACKLOG`, `IN PROGRESS`, `BLOCKED` and `DONE` and the built-in workflows on ([ways-of-working.md](ways-of-working.md#the-board)). Name it in `ai-automation`'s `config/tasks.json` once the organization is onboarded for agent tasks.
 - [ ] If any repository will use Jaws sites, install `jwall-engineering-comments` (JWall Engineering Comments) on those repositories, not `jaws-platform-comments`.
 - [ ] Once the branding exists, set the organization picture and the App's logo to the avatar.
