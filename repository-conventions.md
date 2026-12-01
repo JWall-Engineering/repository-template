@@ -119,6 +119,7 @@ rules: {
 
 - Issue titles are plain, specific sentences ("Search hangs on positions with a single legal move"). The Conventional Commit belongs on the pull request that closes it.
 - `scripts/apply-repo-settings.sh` creates the three labels.
+- Every open issue goes on its organization's board, and the pull request that does the work says `Closes #<number>`. [ways-of-working.md](ways-of-working.md) covers the board, its statuses and assignees.
 
 ## Branch protection and merging
 
