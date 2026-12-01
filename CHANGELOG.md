@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/JWall-Engineering/repository-template/compare/v0.4.0...v0.5.0) (2026-12-01)
+
+
+### Features
+
+* **conventions:** keep the release app's keys in a release environment ([#21](https://github.com/JWall-Engineering/repository-template/issues/21)) ([8f0717a](https://github.com/JWall-Engineering/repository-template/commit/8f0717a883d3d50ecd52c5b9e5587a7b461fb3d4))
+
 ## [0.4.0](https://github.com/JWall-Engineering/repository-template/compare/v0.3.0...v0.4.0) (2026-11-30)
 
 
