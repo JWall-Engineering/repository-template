@@ -19,7 +19,7 @@ This file restates the repository conventions for coding agents. The human-facin
 - **Merges are squash or rebase only.** History stays linear.
 - **Releases are made by merging the Release Please pull request.** Do not create tags or releases by hand, and do not edit `CHANGELOG.md`, `version.txt` or `.release-please-manifest.json`.
 - **Cloud infrastructure goes through Jaws.** Never add Terraform or create cloud resources directly; see [repository-conventions.md](repository-conventions.md#cloud-infrastructure-with-jaws).
-- **Keep the conventions and their files in step.** A change to a rule in `repository-conventions.md` or `organization-conventions.md` and the change to the file that implements it land in the same pull request.
+- **Keep the conventions and their files in step.** A change to a rule in `repository-conventions.md`, `organization-conventions.md` or `ways-of-working.md` and the change to the file that implements it land in the same pull request.
 - **Run the checks before opening a pull request:**
 
   ```sh

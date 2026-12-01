@@ -47,7 +47,7 @@ Every commit names exactly one of this repository's scopes. They are `SCOPES` in
 
 | Scope | Covers |
 | --- | --- |
-| `conventions` | `repository-conventions.md` and `organization-conventions.md` |
+| `conventions` | `repository-conventions.md`, `organization-conventions.md` and `ways-of-working.md` |
 | `templates` | The pull request template and the issue forms |
 | `commitlint` | The commitlint config, the local rules, their tests and fixtures |
 | `workflows` | GitHub Actions workflows and the Dependabot config |

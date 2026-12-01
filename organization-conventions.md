@@ -112,6 +112,7 @@ Owner (these need the GitHub web UI or owner credentials):
 - [ ] Create the organization `<Org-Name>` on the free plan, with `jwallace145` as owner, and apply the [organization settings](#organization-settings).
 - [ ] Create the GitHub App `<Org Name> Releases` (slug `<org>-releases`), owned by the organization, with the [release bot settings](#release-bot). Install it on all repositories and generate a private key.
 - [ ] Set the organization secrets `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY`, with access for all repositories.
+- [ ] Create the organization's GitHub Projects board, named as the owner chooses, with the Status values `BACKLOG`, `IN PROGRESS`, `BLOCKED` and `DONE` and the built-in workflows on ([ways-of-working.md](ways-of-working.md#the-board)). Name it in `ai-automation`'s `config/tasks.json` once the organization is onboarded for agent tasks.
 - [ ] If any repository will use Jaws sites, install `jwall-engineering-comments` (JWall Engineering Comments) on those repositories, not `jaws-platform-comments`.
 - [ ] Once the branding exists, set the organization picture and the App's logo to the avatar.
 
