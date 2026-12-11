@@ -61,17 +61,17 @@ Update `profile/README.md` whenever a repository or an App is added or retired.
 **MUST:** every organization owns one release bot, a GitHub App named `<Org Name> Releases` (slug `<org>-releases`), and every repository's Release Please workflow uses it. Its commits and pull requests are authored by `<org>-releases[bot]`: the login is the slug plus the `[bot]` GitHub adds, so a name ending in "bot" would read `release-bot[bot]`.
 
 - Release pull requests opened with `GITHUB_TOKEN` don't trigger CI. A pull request opened by an App does, so release pull requests get the same checks as any other.
-- The App is owned by the organization, not by the owner's personal account, so its reach ends at the organization's boundary and it moves with the organization.
-- **Settings:** no webhook; repository permissions Contents read and write, and Pull requests read and write (Metadata read is implied); installed on **all repositories**, so every new repository gets it without a step.
+- Keep the release App private to the organization that owns it. The App stays with the organization when ownership changes.
+- **Settings:** leave the webhook off. Grant Contents and Pull requests read and write, with the implied Metadata read. Choose **Only select repositories** and include the repositories that use Release Please. Leave the Workflows permission off.
 - **Logo:** the organization avatar from the branding repository.
 - **Older organizations.** Braveheart-Chess, Jaws-Platform and the personal account still use `<org>-release-bot` Apps from before this rule. Renaming an App can change its slug and so its bot login, so each rename is its own change, together with every document that names the old login. Rulesets refer to Apps by ID and are unaffected.
-- Other Apps follow the same pattern: one App per purpose, owned by the organization, listed in the profile. For example, `jwall-engineering-comments` (JWall Engineering Comments) posts the plan and preview comments and is installed on the repositories of every organization that uses Jaws sites, not `jaws-platform-comments`.
+- Use one App per purpose and record it in the organization profile. For example, `jwall-engineering-comments` (JWall Engineering Comments) posts plan and preview comments in the repositories that use Jaws sites. Install it only on those repositories.
 
 ## Organization secrets and variables
 
 ### Release bot secrets
 
-**MUST:** the release bot's keys are secrets of each repository's **`release` environment**, never organization secrets and never plain repository secrets. The environment deploys from `main` only, so a workflow on a branch or a pull request can't read them, and any collaborator with the write role can push a branch. Only the `release-please` job runs in it.
+**MUST:** store the release App's credentials as secrets of each publishing repository's **`release` environment**. Allow only the `main` branch and verify that the environment has no additional branch or tag policies before adding credentials. Only the `release-please` job uses that environment.
 
 | Secret | Value |
 | --- | --- |
@@ -87,11 +87,12 @@ gh secret set RELEASE_BOT_PRIVATE_KEY -R <Org-Name>/<repo> --env release < <org>
 
 - The names are the same in every repository, so every workflow is identical; only the App behind the secrets differs.
 - Keep the `.pem` file somewhere only you can read: a new repository needs it.
-- Rotate a key by generating a new one on the App, setting `RELEASE_BOT_PRIVATE_KEY` again in every repository's `release` environment, and then deleting the old key from the App.
+- Rotate a key by generating a new one on the App, updating each configured `release` environment, and deleting the old key from the App. An App private key can mint tokens for all repositories in the installation, even when each workflow requests a token scoped to one repository.
 
 ### Other secrets
 
-- Anything specific to one repository stays on that repository: a token only one repository uses is a repository secret, and so is the key of the comments App (`COMMENTS_APP_PRIVATE_KEY`) on a repository whose workflows post comments. A repository holds no AWS role variable, because the hub derives every role.
+- Keep publish and deploy credentials in protected environments. Keep `COMMENTS_APP_PRIVATE_KEY` only in repositories that post Jaws comments and scope that App to commenting. A repository writer can add a workflow that accesses a repository secret, so reserve that scope for credentials whose permissions match this trust boundary.
+- Use short-lived AWS credentials through Jaws OIDC roles. Limit trust to the intended repository and reviewed branch, environment, or reusable workflow, as the role permits. Keep publishing and deployment roles out of PR jobs.
 - Runtime secrets for deployed infrastructure live in AWS through Jaws, not in GitHub.
 
 ## Cloud infrastructure with Jaws
@@ -107,7 +108,11 @@ The details for a repository are in [repository-conventions.md](repository-conve
 ## Organization settings
 
 - Require two-factor authentication for members.
-- New repositories get secret scanning and push protection by default, so a repository is covered before `scripts/apply-repo-settings.sh` has run on it. Every other security setting is a repository's: see the [security settings](repository-conventions.md#security-settings).
+- Enable secret scanning and push protection by default where available. Verify the [repository security settings](repository-conventions.md#security-settings), including Dependabot alerts and security updates, on every repository.
+- In **Settings → Actions → General**, default `GITHUB_TOKEN` to read-only, turn off Actions creating and approving pull requests, and require approval for all external contributors on public forks. Verify the effective policy on each repository. Leave private fork workflows off by default. If a project needs them, require approval and keep sending write tokens and secrets to fork workflows disabled.
+- Inventory the actions and reusable workflows the organization uses. Limit execution to approved dependencies and enforce full-length SHA pinning after CI and release jobs have migrated. Verify the Jaws hub's `@live` calls during rollout. GitHub's SHA policy covers actions, and the allowlist must also permit the hub's reusable workflow paths. [GitHub Actions policy settings](https://docs.github.com/en/organizations/managing-organization-settings/disabling-or-limiting-github-actions-for-your-organization)
+- Limit installed Apps and agent accounts to the repositories and permissions they need. Grant workflow write access only for work that requires it. Review App installations, bot accounts, and their access when projects are onboarded or retired. Scope release access separately from general-purpose automation.
+- Verify the default-branch ruleset and check sources for every repository, including package taps and distribution repositories. Use the [repository branch protection standard](repository-conventions.md#branch-protection-and-merging).
 - The default branch name for new repositories is `main`.
 - Set the organization picture to the avatar, and the display name, description and URL to match the profile.
 
@@ -118,8 +123,9 @@ Do the steps in this order: the bot needs the organization, the secrets need the
 Owner (these need the GitHub web UI or owner credentials):
 
 - [ ] Create the organization `<Org-Name>` on the free plan, with `jwallace145` as owner, and apply the [organization settings](#organization-settings).
-- [ ] Create the GitHub App `<Org Name> Releases` (slug `<org>-releases`), owned by the organization, with the [release bot settings](#release-bot). Install it on all repositories and generate a private key.
-- [ ] Keep the release bot's `.pem` key safe, and set `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY` in each repository's `release` environment ([release bot secrets](#release-bot-secrets)). Never as organization secrets.
+- [ ] Create the GitHub App `<Org Name> Releases` (slug `<org>-releases`), owned by the organization, with the [release bot settings](#release-bot). Select the repositories using Release Please and generate a private key.
+- [ ] Keep the release App's `.pem` key safe and add the release credentials to each participating repository's protected `release` environment. [Release bot secrets](#release-bot-secrets)
+- [ ] Verify the effective [Actions and repository settings](#organization-settings) and the scope of each installed App before the first release.
 - [ ] Create the organization's GitHub Projects board, named as the owner chooses, with the Status values `BACKLOG`, `IN PROGRESS`, `BLOCKED` and `DONE` and the built-in workflows on ([ways-of-working.md](ways-of-working.md#the-board)). Name it in `ai-automation`'s `config/tasks.json` once the organization is onboarded for agent tasks.
 - [ ] If any repository will use Jaws sites, install `jwall-engineering-comments` (JWall Engineering Comments) on those repositories, not `jaws-platform-comments`.
 - [ ] Once the branding exists, set the organization picture and the App's logo to the avatar.

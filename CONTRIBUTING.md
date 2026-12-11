@@ -98,4 +98,5 @@ Releases are managed by [Release Please](https://github.com/googleapis/release-p
 - Squash and rebase merges only; squash commits use the pull request title and a blank body. Head branches are deleted after merge.
 - The `bug`, `enhancement` and `task` labels the issue forms apply.
 - The repository is marked as a template repository.
-- A ruleset on `main` requires a pull request, squash or rebase merges, every CI job as a status check and linear history, and blocks force pushes and deletion, with no bypass actors.
+- The `main` ruleset requires a pull request, squash or rebase merges, linear history, and every CI check from the GitHub Actions App. It blocks force pushes and deletion with no bypass actors.
+- Review the current fork diff before approving its CI run. See the [security settings](repository-conventions.md#security-settings) and [CI baseline](repository-conventions.md#ci-baseline).

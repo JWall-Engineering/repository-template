@@ -138,14 +138,18 @@ Branch ruleset on `main`:
 
 - Require a pull request before merging
 - Allowed merge methods: squash and rebase
-- Require status checks: every CI job
+- Require every CI job as a status check from its expected GitHub App. The setup script binds the template's checks to GitHub Actions.
 - Require linear history
 - Block force pushes and deletion
 - No bypass actors
 
+Apply branch protection to distribution repositories such as `homebrew-tap` too. If a repository has no CI yet, create the ruleset in **Settings → Rules → Rulesets** with the same branch protections and add required checks once CI reports them.
+
+For changes to workflows, workflow dependencies, build and release scripts, and `CODEOWNERS`, require an independent code owner review where a second trusted maintainer is available. Enforce that review in a separate ruleset so reapplying the baseline preserves the review gate. In a single-maintainer repository, the owner reviews the full diff and checks on the latest commit before merging these changes. A bot must never be the approver.
+
 ## Security settings
 
-**MUST:** every repository has the settings below. `scripts/apply-repo-settings.sh` applies them, with the merge settings and the ruleset.
+**MUST:** every repository has the applicable settings below. `scripts/apply-repo-settings.sh` applies them alongside the merge settings and branch ruleset.
 
 | Setting | Value |
 | --- | --- |
@@ -153,15 +157,15 @@ Branch ruleset on `main`:
 | Push protection | On |
 | Dependabot alerts | On |
 | Dependabot security updates | On |
-| Approval for fork pull request workflows | Required for all external contributors |
+| Approval for public fork pull request workflows | **Require approval for all external contributors**, including returning contributors |
 | Default workflow token permission | Read |
 | Allow GitHub Actions to create and approve pull requests | Off |
 
 - Push protection stops a credential before it is pushed. That matters most in a public repository, where a pushed secret is a published one.
 - An alert only reports a vulnerable dependency. With security updates on, Dependabot also opens the pull request that fixes it, when a patched version exists. That covers the dependencies of dependencies, which the weekly updates in `.github/dependabot.yml` don't follow. The pull request takes its title prefix from that file, so it is `chore(deps): Bump ...` like any other.
-- GitHub's default holds only a first-time contributor's fork for approval. Anyone with one merged pull request could otherwise run a changed workflow before anybody has read it.
+- Before approving a fork workflow, inspect the current PR diff, including workflow files and any scripts or dependency changes they run. Review new commits before approving their runs. Approval allows CI to run under the fork's restricted permissions.
 - Release Please opens its pull requests with the release bot's token, so nothing needs `GITHUB_TOKEN` to create or approve one.
-- Secret scanning, push protection and the fork approval setting are a public repository's. On a private repository the script skips them: secret scanning is a paid feature there, and GitHub keeps a separate setting for a private repository's forks.
+- The script applies secret scanning, push protection, and external fork approval on public repositories. For private fork workflows, follow the [organization policy](organization-conventions.md#organization-settings).
 
 ## CI baseline
 
@@ -179,7 +183,9 @@ GitHub judges a required check by the newest run of its workflow. An `edited` ru
 | `commitlint-rules` | `ci.yml` | `npm test`: the local rules, the scopes table, the fixtures, and the check that every action is pinned |
 | repo-specific | `ci.yml` | Build, lint, test, as the repository's brief defines |
 
-- Each job sets least-privilege `permissions:`.
+- Each job sets least-privilege `permissions:`. Run ordinary PR build and test jobs on GitHub-hosted runners with a read-only token, no deployment environment, no secrets, and no `id-token: write`. Disable checkout credential persistence when a job only reads the repository.
+- Keep PR-controlled code, scripts, and dependencies out of jobs with secrets, write tokens, or cloud identity. Keep privileged jobs from executing or publishing untrusted PR artifacts or caches. Avoid `pull_request_target`, `workflow_run`, and comment triggers for PR builds. If a privileged workflow needs one of these triggers for repository metadata, use trusted code and treat the event fields as data.
+- For a Jaws plan or preview that needs credentials, use the trusted hub workflow with a narrowly scoped role. Keep it separate from jobs executing PR-controlled code. Fork checks must run without cloud credentials.
 - Every action a repository doesn't own is pinned to a full commit SHA, with its version in a comment beside it: `uses: actions/checkout@<40-character sha> # v7.0.1`. A tag or a branch can be moved to other code, and a commit can't. `npm test` fails on a reference by tag or branch, and on a SHA with no version beside it (`tools/workflows/`).
 - The one exception is the hub's reusable workflows, which a project calls at `@live` so that it names no Jaws version ([Cloud infrastructure with Jaws](#cloud-infrastructure-with-jaws)).
 - Dependabot updates `github-actions` (and the repository's own ecosystems) weekly. It rewrites a pinned SHA and its version comment together.
@@ -208,7 +214,8 @@ Rules:
 Merging the Release Please pull request is the human-reviewed gate for every release, whether that's a package, a module version, or an infrastructure apply. Release Please owns `CHANGELOG.md` and `version.txt`; nobody edits them by hand, and nobody creates tags by hand.
 
 - Release pull requests are authored by the organization's own GitHub App, `<org>-releases[bot]` (for example `jwall-engineering-releases[bot]`; organizations from before this rule still use `<org>-release-bot[bot]`, such as `jaws-platform-release-bot[bot]`), so CI runs on them. Pull requests opened with `GITHUB_TOKEN` don't trigger CI. The bot and its secrets are set up once per organization; see [organization-conventions.md](organization-conventions.md#release-bot).
-- The `release-please` job runs in the repository's **`release` environment**, which deploys from `main` only and has no reviewer (`scripts/apply-repo-settings.sh` defines it). Its secrets `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY` are that environment's, so no branch or pull request workflow can read the release App's key; see [organization-conventions.md](organization-conventions.md#release-bot-secrets). A repository on a personal account does the same with its personal bot's keys.
+- The `release-please` job uses the **`release` environment**, which `scripts/apply-repo-settings.sh` configures for `main` only. Keep `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY` in that environment. A repository on a personal account does the same with its own release App. See [release bot secrets](organization-conventions.md#release-bot-secrets).
+- Give publishing and production deployment jobs credentials through protected environments, with approved branches or tags. When a second trusted maintainer is available and the plan supports it, require an independent environment reviewer for publishing and production deployment, prevent self-review, and disable admin bypass. In a single-maintainer repository, use the owner's review of the release PR as the approval gate.
 - Config uses a manifest (`release-please-config.json` and `.release-please-manifest.json`), `release-type: simple` unless an ecosystem type fits better, starting at `0.1.0`.
 - `pull-request-title-pattern` is `chore(release): release${component} ${version}`, so the release commit uses the `release` scope instead of Release Please's default `chore(main)`.
 - Jobs that ship an artifact use `needs: release-please` and `if: needs.release-please.outputs.release_created == 'true'`.
@@ -262,12 +269,12 @@ Agent:
 - [ ] Add commitlint (with the repository's `SCOPES` and fixtures), the pre-commit hook, the pull request template, the issue forms, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, CI (`ci.yml`, and `pr-title.yml`, the only workflow on `edited`) and the pinned-actions check (`tools/workflows/`), via a pull request.
 - [ ] Add the Release Please config and workflow, via a pull request.
 - [ ] If the repository needs cloud infrastructure, add its `jaws.yaml` and callers of the hub's reusable workflows at `@live`, via a pull request, once the project is onboarded in the hub. If its workflows post comments, install `jwall-engineering-comments` on it and set the secret `COMMENTS_APP_PRIVATE_KEY`.
-- [ ] Run `scripts/apply-repo-settings.sh <ORG>/<REPO>` to apply the merge settings, the labels, the security settings and the `main` ruleset.
+- [ ] Apply the [branch protection](#branch-protection-and-merging) and [security settings](#security-settings). For a repository using the template's CI, run `scripts/apply-repo-settings.sh <ORG>/<REPO>` after the required checks have reported. Verify the ruleset and the effective fork settings in GitHub.
 - [ ] Verify that a commit without a scope fails CI, a multi-line commit fails CI, a one-line commit with a co-author trailer passes, a pull request title with an unknown scope fails, and an action referenced by a tag fails `npm test`.
 
 Owner:
 
 - [ ] If the repository needs cloud infrastructure, onboard the project in the hub's `config/projects.yaml`.
-- [ ] Check that the organization's release bot is installed on the repository. It is when the App is installed on all repositories.
+- [ ] If this repository uses Release Please, add it to the release App's selected repositories. Verify the `release` environment allows only `main` before adding its secrets.
 - [ ] Set the repository's social preview from the branding repository.
 - [ ] Merge the first Release Please pull request to cut `v0.1.0`.
