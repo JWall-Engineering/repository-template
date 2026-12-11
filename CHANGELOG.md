@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/JWall-Engineering/repository-template/compare/v0.5.0...v0.6.0) (2026-12-11)
+
+
+### Features
+
+* **conventions:** codify GitHub Actions security ([#27](https://github.com/JWall-Engineering/repository-template/issues/27)) ([898a819](https://github.com/JWall-Engineering/repository-template/commit/898a819ffd752e5ca0fc32e461d1d93ebc8a6705))
+
 ## [0.5.0](https://github.com/JWall-Engineering/repository-template/compare/v0.4.0...v0.5.0) (2026-12-01)
 
 
