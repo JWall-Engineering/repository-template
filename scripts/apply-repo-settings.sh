@@ -14,8 +14,10 @@ set -euo pipefail
 REPO="${1:-JWall-Engineering/repository-template}"
 IS_TEMPLATE="${IS_TEMPLATE:-false}"
 
-# Every job in .github/workflows/ci.yml and pr-title.yml. Add the repository's own jobs here.
+# GitHub Actions checks from .github/workflows/ci.yml and pr-title.yml.
+# Add the repository's own GitHub Actions checks here.
 REQUIRED_CHECKS=(commitlint pr-title commitlint-rules)
+GITHUB_ACTIONS_APP_ID=15368
 
 echo "==> Merge methods, squash commit format, auto-delete head branches ($REPO)"
 gh api -X PATCH "repos/$REPO" \
@@ -66,7 +68,11 @@ fi
 echo "==> Ruleset on main"
 existing_id="$(gh api "repos/$REPO/rulesets" --jq '.[] | select(.name == "main") | .id' || true)"
 
-checks="$(printf '{ "context": "%s" },' "${REQUIRED_CHECKS[@]}")"
+checks=""
+for check in "${REQUIRED_CHECKS[@]}"; do
+  check_rule="$(printf '{ "context": "%s", "integration_id": %s },' "$check" "$GITHUB_ACTIONS_APP_ID")"
+  checks+="$check_rule"
+done
 ruleset='{
   "name": "main",
   "target": "branch",
