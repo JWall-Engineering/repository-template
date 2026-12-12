@@ -28,8 +28,8 @@ jobs:
       tag_name: ${{ steps.rp.outputs.tag_name }}
     steps:
       # A GitHub App token, not GITHUB_TOKEN, so the release pull request is
-      # authored by the release bot and CI runs on it. The secrets are the
-      # `release` environment's (scripts/apply-repo-settings.sh defines it).
+      # authored by the release bot and CI runs on it. Store both secrets in
+      # the main-only `release` environment.
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app-token
         with:

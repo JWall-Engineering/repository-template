@@ -58,5 +58,5 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Unit test the local rules and the scopes, and check the fixture messages
+      - name: Check documented scopes and action pins
         run: npm test

@@ -1,23 +1,30 @@
 #!/usr/bin/env bash
-# Applies the repository conventions to a repository with the GitHub CLI:
-# merge methods, the squash commit format, the issue labels, the security
-# settings, and the ruleset on main. Run it once, after the conventions pull request has merged and CI
-# has run at least once (a ruleset can only require checks that exist), and
-# again whenever the list of required checks below changes.
+# Run from a repository-template checkout with gh and Node.js after the
+# conventions PR has merged and CI has reported. Each run replaces the main
+# ruleset, so pass every additional GitHub Actions check on every run.
 #
-#   scripts/apply-repo-settings.sh [owner/repo]
+#   scripts/apply-repo-settings.sh owner/repo [check ...]
+#   IS_TEMPLATE=true scripts/apply-repo-settings.sh
 #
 # IS_TEMPLATE=true also marks the repository as a template repository; this
 # repository is one, project repositories are not.
 set -euo pipefail
 
-REPO="${1:-JWall-Engineering/repository-template}"
 IS_TEMPLATE="${IS_TEMPLATE:-false}"
+if [[ "$IS_TEMPLATE" == true && $# == 0 ]]; then
+  set -- JWall-Engineering/repository-template
+fi
+REPO="${1:?usage: scripts/apply-repo-settings.sh owner/repo [check ...]}"
+shift
 
-# GitHub Actions checks from .github/workflows/ci.yml and pr-title.yml.
-# Add the repository's own GitHub Actions checks here.
-REQUIRED_CHECKS=(commitlint pr-title commitlint-rules)
+# Encode check names as JSON before making any changes to the repository.
 GITHUB_ACTIONS_APP_ID=15368
+checks="$(node -e '
+  const [app, ...names] = process.argv.slice(1);
+  console.log(JSON.stringify([...new Set(names)].map(context => ({
+    context, integration_id: Number(app)
+  }))));
+' -- "$GITHUB_ACTIONS_APP_ID" commitlint pr-title commitlint-rules "$@")"
 
 echo "==> Merge methods, squash commit format, auto-delete head branches ($REPO)"
 gh api -X PATCH "repos/$REPO" \
@@ -68,11 +75,6 @@ fi
 echo "==> Ruleset on main"
 existing_id="$(gh api "repos/$REPO/rulesets" --jq '.[] | select(.name == "main") | .id' || true)"
 
-checks=""
-for check in "${REQUIRED_CHECKS[@]}"; do
-  check_rule="$(printf '{ "context": "%s", "integration_id": %s },' "$check" "$GITHUB_ACTIONS_APP_ID")"
-  checks+="$check_rule"
-done
 ruleset='{
   "name": "main",
   "target": "branch",
@@ -99,7 +101,7 @@ ruleset='{
       "parameters": {
         "strict_required_status_checks_policy": false,
         "do_not_enforce_on_create": false,
-        "required_status_checks": ['"${checks%,}"']
+        "required_status_checks": '"$checks"'
       }
     }
   ]

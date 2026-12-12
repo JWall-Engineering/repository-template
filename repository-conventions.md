@@ -4,7 +4,7 @@
 
 Every repository in every one of my projects applies this whole document unless its own brief says otherwise. Hand it to coding agents together with the repository's brief and say "apply the repository conventions". Requirements marked **MUST** are non-negotiable; an agent asks before deviating from one. Placeholders look like `<REPO>`.
 
-How the GitHub organization around a repository is set up (its release bot, organization secrets, branding repository and Jaws) is in [organization-conventions.md](organization-conventions.md). This template repository ships a working copy of every file described here; copy them from it rather than writing them again.
+Organization setup is in [organization-conventions.md](organization-conventions.md). Copy the [project files](README.md#what-a-project-keeps) from `JWall-Engineering/repository-template`. The template owns the settings script and shared tests. If a project inherited them, follow [After setup](#after-setup).
 
 ## Commit messages
 
@@ -59,7 +59,7 @@ Any type marked with `!` bumps the major version (the minor version while `0.x`)
 
 ## Commitlint
 
-Copy `commitlint.config.mjs`, `tools/commitlint/`, `tests/commitlint/`, `scripts/test-commitlint.sh`, `package.json` and `.pre-commit-config.yaml` from this template, then replace `SCOPES` and the fixtures with the repository's own. The config is `@commitlint/config-conventional` plus:
+Copy `commitlint.config.mjs`, `tools/commitlint/`, `tools/workflows/` and `.pre-commit-config.yaml`. Set `SCOPES` and the matching table in `CONTRIBUTING.md` for the project. The config extends `@commitlint/config-conventional` with the following rules.
 
 ```js
 // commitlint.config.mjs (abridged)
@@ -85,8 +85,9 @@ rules: {
 }
 ```
 
-- The three local rules are in `tools/commitlint/` with unit tests. The built-in body and footer rules can't express "only co-author trailers" reliably.
-- `npm test` runs the unit tests, checks that `CONTRIBUTING.md` lists exactly the configured scopes, and runs every fixture in `tests/commitlint/valid` (must pass) and `tests/commitlint/invalid` (must fail).
+- Keep the three local rule modules that the config imports. The built-in body and footer rules can't express "only co-author trailers" reliably.
+- Merge the template's commitlint dependencies and `commitlint` command into the project's `package.json` and update `package-lock.json`. For a new package, copy both files, set the project metadata and replace the template's `test` command with `node --test "tools/**/*.test.mjs"`. If the project already has tests, run this command alongside them. It checks the project's scopes and action pins.
+- Only `repository-template` runs the shared unit tests in `tests/` and `scripts/test-commitlint.sh` against the valid and invalid fixtures. Maintain those examples against the template's scopes.
 - **Local:** a `commit-msg` hook through `pre-commit`, documented in `CONTRIBUTING.md`. It's a convenience only.
 - **CI is authoritative:** it lints every commit in the pull request range (base..head), and lints the pull request title through the same config, because squash merges use the title as the commit message.
 
@@ -100,7 +101,7 @@ rules: {
 - Link the issue with `Closes #<n>` in the description, never in a commit.
 - One logical change per pull request: if the title can't describe it in one line, split it.
 
-**Coding agents** follow the same rules, restated in `AGENTS.md` (and imported by `CLAUDE.md`):
+**Coding agents** follow the same rules. Use `AGENTS.md` as the sole agent instruction file for every coding tool.
 
 1. Never push to `main`; always work on a branch.
 2. One-line commits with a type and one of the repository's scopes; `Co-authored-by` trailers are the only thing allowed after it.
@@ -118,12 +119,20 @@ rules: {
   | `task.yml` | Work that changes no behavior: what, why, done when | `task` |
 
 - Issue titles are plain, specific sentences ("Search hangs on positions with a single legal move"). The Conventional Commit belongs on the pull request that closes it.
-- `scripts/apply-repo-settings.sh` creates the three labels.
+- The template's [settings script](#branch-protection-and-merging) creates the three labels.
 - Every open issue goes on its organization's board, and the pull request that does the work says `Closes #<number>`. [ways-of-working.md](ways-of-working.md) covers the board, its statuses and assignees.
 
 ## Branch protection and merging
 
-**MUST:** pull requests merge by squash or rebase only, with no merge commits and a linear history. Apply these settings with `scripts/apply-repo-settings.sh` once the conventions pull request has merged.
+**MUST:** pull requests merge by squash or rebase only, with no merge commits and a linear history.
+
+Once the conventions pull request has merged and each required check has reported, run the settings script from a trusted checkout of `JWall-Engineering/repository-template` with Node.js and an authenticated GitHub CLI. For example, a project with extra GitHub Actions jobs named `build` and `integration tests` would run
+
+```sh
+scripts/apply-repo-settings.sh ORG/REPO build "integration tests"
+```
+
+The script always requires `commitlint`, `pr-title` and `commitlint-rules`. Omit the extra arguments for a project with only those checks. **Each run replaces the main ruleset.** Record the exact additional check names in the project's `CONTRIBUTING.md` and pass them on every run, including later updates. For a custom ruleset or checks from other GitHub Apps, preserve their requirements and sources when applying the baseline manually.
 
 | Setting | Value |
 | --- | --- |
@@ -149,7 +158,7 @@ For changes to workflows, workflow dependencies, build and release scripts, and 
 
 ## Security settings
 
-**MUST:** every repository has the applicable settings below. `scripts/apply-repo-settings.sh` applies them alongside the merge settings and branch ruleset.
+**MUST:** every repository has the applicable settings below. The template's [settings script](#branch-protection-and-merging) applies them alongside the merge settings and branch ruleset.
 
 | Setting | Value |
 | --- | --- |
@@ -180,7 +189,7 @@ GitHub judges a required check by the newest run of its workflow. An `edited` ru
 | --- | --- | --- |
 | `commitlint` | `ci.yml` | Every commit in base..head |
 | `pr-title` | `pr-title.yml` | The title, through the same commitlint config as a commit |
-| `commitlint-rules` | `ci.yml` | `npm test`: the local rules, the scopes table, the fixtures, and the check that every action is pinned |
+| `commitlint-rules` | `ci.yml` | `npm test` checks documented scopes and action pins. The template also runs the shared unit tests and commitlint fixtures. |
 | repo-specific | `ci.yml` | Build, lint, test, as the repository's brief defines |
 
 - Each job sets least-privilege `permissions:`. Run ordinary PR build and test jobs on GitHub-hosted runners with a read-only token, no deployment environment, no secrets, and no `id-token: write`. Disable checkout credential persistence when a job only reads the repository.
@@ -214,7 +223,7 @@ Rules:
 Merging the Release Please pull request is the human-reviewed gate for every release, whether that's a package, a module version, or an infrastructure apply. Release Please owns `CHANGELOG.md` and `version.txt`; nobody edits them by hand, and nobody creates tags by hand.
 
 - Release pull requests are authored by the organization's own GitHub App, `<org>-releases[bot]` (for example `jwall-engineering-releases[bot]`; organizations from before this rule still use `<org>-release-bot[bot]`, such as `jaws-platform-release-bot[bot]`), so CI runs on them. Pull requests opened with `GITHUB_TOKEN` don't trigger CI. The bot and its secrets are set up once per organization; see [organization-conventions.md](organization-conventions.md#release-bot).
-- The `release-please` job uses the **`release` environment**, which `scripts/apply-repo-settings.sh` configures for `main` only. Keep `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY` in that environment. A repository on a personal account does the same with its own release App. See [release bot secrets](organization-conventions.md#release-bot-secrets).
+- The `release-please` job uses the **`release` environment**, which the template's [settings script](#branch-protection-and-merging) configures for `main` only. Keep `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY` in that environment. A repository on a personal account does the same with its own release App. See [release bot secrets](organization-conventions.md#release-bot-secrets).
 - Give publishing and production deployment jobs credentials through protected environments, with approved branches or tags. When a second trusted maintainer is available and the plan supports it, require an independent environment reviewer for publishing and production deployment, prevent self-review, and disable admin bypass. In a single-maintainer repository, use the owner's review of the release PR as the approval gate.
 - Config uses a manifest (`release-please-config.json` and `.release-please-manifest.json`), `release-type: simple` unless an ecosystem type fits better, starting at `0.1.0`.
 - `pull-request-title-pattern` is `chore(release): release${component} ${version}`, so the release commit uses the `release` scope instead of Release Please's default `chore(main)`.
@@ -260,17 +269,18 @@ Then one paragraph that says what the repository is and which project it belongs
 
 ## New repository checklist
 
-In every repository of every organization, the copyright holder is JWall Engineering LLC: `Copyright (c) <year> JWall Engineering LLC`. Public repositories use the MIT license; private repositories ship an all-rights-reserved notice that grants no license. Every repository ships `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, `LICENSE`, `.github/CODEOWNERS`, `.github/dependabot.yml`, the pull request template and the issue forms.
+In every repository of every organization, the copyright holder is JWall Engineering LLC: `Copyright (c) <year> JWall Engineering LLC`. Public repositories use the MIT license. Private repositories ship an all-rights-reserved notice that grants no license. Every repository ships `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `LICENSE`, `.github/CODEOWNERS`, `.github/dependabot.yml`, the pull request template and the issue forms.
 
 Agent:
 
 - [ ] Decide the repository's scopes with the owner before writing anything else.
 - [ ] Scaffold and push `chore(<scope>): initial scaffold` to `main`. This is the only direct push, ever.
-- [ ] Add commitlint (with the repository's `SCOPES` and fixtures), the pre-commit hook, the pull request template, the issue forms, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, CI (`ci.yml`, and `pr-title.yml`, the only workflow on `edited`) and the pinned-actions check (`tools/workflows/`), via a pull request.
+- [ ] Add [commitlint](#commitlint) with project scopes and the project test command, the pre-commit hook, the pull request template, the issue forms, `AGENTS.md`, `CONTRIBUTING.md` and [CI](#ci-baseline) via a pull request.
 - [ ] Add the Release Please config and workflow, via a pull request.
 - [ ] If the repository needs cloud infrastructure, add its `jaws.yaml` and callers of the hub's reusable workflows at `@live`, via a pull request, once the project is onboarded in the hub. If its workflows post comments, install `jwall-engineering-comments` on it and set the secret `COMMENTS_APP_PRIVATE_KEY`.
-- [ ] Apply the [branch protection](#branch-protection-and-merging) and [security settings](#security-settings). For a repository using the template's CI, run `scripts/apply-repo-settings.sh <ORG>/<REPO>` after the required checks have reported. Verify the ruleset and the effective fork settings in GitHub.
+- [ ] Apply the [branch protection](#branch-protection-and-merging) and [security settings](#security-settings) from the template checkout. Verify the ruleset, required checks and effective fork settings in GitHub.
 - [ ] Verify that a commit without a scope fails CI, a multi-line commit fails CI, a one-line commit with a co-author trailer passes, a pull request title with an unknown scope fails, and an action referenced by a tag fails `npm test`.
+- [ ] Complete the [after-setup cleanup](#after-setup) for any inherited files.
 
 Owner:
 
@@ -278,3 +288,13 @@ Owner:
 - [ ] If this repository uses Release Please, add it to the release App's selected repositories. Verify the `release` environment allows only `main` before adding its secrets.
 - [ ] Set the repository's social preview from the branding repository.
 - [ ] Merge the first Release Please pull request to cut `v0.1.0`.
+
+## After setup
+
+**MUST:** once setup and checks are verified, remove inherited setup files from the project's tracked tree in a pull request. Apply the same steps when standardizing an existing repository. Skip this cleanup in `JWall-Engineering/repository-template`.
+
+1. Compare inherited files with the template. Preserve project scripts, tests and fixtures, even in the same directories. Move any unique instructions from `CLAUDE.md` into `AGENTS.md`, then remove `CLAUDE.md`.
+2. Remove the template's `scripts/apply-repo-settings.sh`, `scripts/test-commitlint.sh` and their shared tests and fixtures under `tests/` (including `tests/commitlint/` and `tests/workflows/`). Git drops empty directories automatically.
+3. Older copies may have unit tests beside the three rule modules in `tools/commitlint/`. Remove those unit tests, keep `scopes.test.mjs` and the rule modules, and use the current `tools/workflows/` check.
+4. Use the [project test command](#commitlint). Update CI, hooks and documentation to remove calls to deleted files. Tailor `CONTRIBUTING.md` and `AGENTS.md` to the project. Link to the template for the conventions and future settings changes.
+5. Run `npm ci` and `npm test` from a clean checkout. Review the diff for unrelated deletions and verify that all required checks pass on the cleanup pull request.

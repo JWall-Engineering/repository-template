@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import subjectLowercase from "./subject-lowercase.mjs";
+import subjectLowercase from "../../tools/commitlint/subject-lowercase.mjs";
 
 const check = (header) => {
   const subject = header.replace(/^[^:]*:\s*/, "");
