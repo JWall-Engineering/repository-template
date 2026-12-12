@@ -35,7 +35,7 @@ type(scope): subject
 - Breaking changes are marked with `!`, for example `feat(commitlint)!: require a scope on every commit`.
 - The **only** content allowed after the header is a blank line followed by `Co-authored-by: Name <email>` trailers (any letter case). No body text; details belong in the pull request description.
 
-commitlint enforces this: `@commitlint/config-conventional` plus the local rules `single-scope`, `subject-lowercase` (which lets Dependabot's fixed `chore(deps): Bump ...` through) and `only-coauthor-trailers` in `tools/commitlint/`. The fixtures in `tests/commitlint/` show accepted and rejected messages; CI checks them.
+commitlint enforces this with `@commitlint/config-conventional` and the local rules `single-scope`, `subject-lowercase` (which lets Dependabot's fixed `chore(deps): Bump ...` through) and `only-coauthor-trailers` in `tools/commitlint/`. Maintain the shared unit tests and fixtures here in `tests/`. Projects take the rules and repository checks in `tools/` and use the [project test command](repository-conventions.md#commitlint).
 
 ### Types
 
@@ -93,7 +93,7 @@ Releases are managed by [Release Please](https://github.com/googleapis/release-p
 
 ## Repository settings
 
-`IS_TEMPLATE=true scripts/apply-repo-settings.sh` applies the settings through the GitHub API:
+Run `IS_TEMPLATE=true scripts/apply-repo-settings.sh` for this template only. For a project, [pass its name and additional checks](repository-conventions.md#branch-protection-and-merging) from this checkout. The script applies the following settings through the GitHub API.
 
 - Squash and rebase merges only; squash commits use the pull request title and a blank body. Head branches are deleted after merge.
 - The `bug`, `enhancement` and `task` labels the issue forms apply.

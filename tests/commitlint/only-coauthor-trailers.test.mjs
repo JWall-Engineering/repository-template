@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import onlyCoauthorTrailers from "./only-coauthor-trailers.mjs";
+import onlyCoauthorTrailers from "../../tools/commitlint/only-coauthor-trailers.mjs";
 
 const check = (raw) => onlyCoauthorTrailers({ raw })[0];
 

@@ -78,7 +78,7 @@ Update `profile/README.md` whenever a repository or an App is added or retired.
 | `RELEASE_BOT_CLIENT_ID` | The release bot's client ID |
 | `RELEASE_BOT_PRIVATE_KEY` | The full contents of one of the release bot's `.pem` private keys |
 
-For each repository, once its `scripts/apply-repo-settings.sh` has created the `release` environment (the `main`-only rule must exist before a key goes in):
+For each repository, run the [settings script from the template checkout](repository-conventions.md#branch-protection-and-merging) to create the `release` environment. Verify the `main`-only rule before adding either key.
 
 ```sh
 gh secret set RELEASE_BOT_CLIENT_ID   -R <Org-Name>/<repo> --env release --body "<client-id>"

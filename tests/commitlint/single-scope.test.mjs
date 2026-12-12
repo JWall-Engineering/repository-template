@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import singleScope from "./single-scope.mjs";
+import singleScope from "../../tools/commitlint/single-scope.mjs";
 
 const check = (scope) => singleScope({ scope })[0];
 

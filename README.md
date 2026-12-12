@@ -16,25 +16,29 @@ The standard every one of my projects starts from: how its GitHub organization i
 | [repository-conventions.md](repository-conventions.md) | One-line Conventional Commits with a shared set of types and a per-repository set of scopes, commitlint, pull requests, issues, merging, CI, Jaws, Release Please, the README header, and the new repository checklist |
 | [ways-of-working.md](ways-of-working.md) | How work moves: an issue for everything, one GitHub Projects board per organization with the statuses `BACKLOG`, `IN PROGRESS`, `BLOCKED` and `DONE`, assignees, and how coding agents take part through the label-driven tasks in `ai-automation` |
 
-## The files a new repository copies
+## What a project keeps
+
+Follow the [new repository checklist](repository-conventions.md#new-repository-checklist). If you started with **Use this template** or are updating an existing repository, [clean up the copied files](repository-conventions.md#after-setup) once setup is verified.
 
 | Path | What it is |
 | --- | --- |
 | `commitlint.config.mjs` | The shared types and this repository's `SCOPES`; replace the scopes with the new repository's own |
-| `tools/commitlint/` | The local rules `only-coauthor-trailers`, `single-scope` and `subject-lowercase`, with unit tests, and the scopes drift test |
-| `tools/workflows/` | The check that every action under `.github/` is pinned to a full commit SHA with its version beside it, with unit tests |
-| `tests/commitlint/`, `scripts/test-commitlint.sh` | Fixture messages that must pass or fail, and their runner |
-| `package.json`, `.pre-commit-config.yaml` | commitlint and the local `commit-msg` hook |
+| `tools/commitlint/` | The three rules the config imports and the check that documented scopes match the config |
+| `tools/workflows/` | The check that each external action is pinned to a full commit SHA with its version beside it |
+| `package.json`, `package-lock.json`, `.pre-commit-config.yaml` | commitlint, the [project test command](repository-conventions.md#commitlint) and the local `commit-msg` hook |
 | `.github/workflows/ci.yml` | The `commitlint` and `commitlint-rules` jobs, never on `edited` |
 | `.github/workflows/pr-title.yml` | The `pr-title` job, the only one that runs when a pull request is edited |
 | `.github/workflows/release-please.yml`, `release-please-config.json`, `.release-please-manifest.json`, `version.txt` | Release Please with the release bot |
 | `.github/pull_request_template.md` | The one pull request template |
 | `.github/ISSUE_TEMPLATE/` | The Bug, Feature and Task forms, with blank issues off |
 | `.github/dependabot.yml`, `.github/CODEOWNERS` | Weekly updates as `chore(deps)`, and the owner |
-| `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `LICENSE` | The rules for agents and people, and the MIT license |
-| `scripts/apply-repo-settings.sh` | Merge settings, labels and the `main` ruleset, through the GitHub API |
+| `AGENTS.md`, `CONTRIBUTING.md`, `LICENSE` | One instruction file for all agents, the contributor guide and the project's license |
 
-The three conventions documents, this README and `CHANGELOG.md` belong to this repository only; a new repository writes its own README and lets Release Please create its changelog.
+## What stays in repository-template
+
+- Run [`scripts/apply-repo-settings.sh`](scripts/apply-repo-settings.sh) from this checkout for setup and later settings changes. Pass the target repository and [any extra required checks](repository-conventions.md#branch-protection-and-merging).
+- Maintain the shared unit tests, commitlint fixtures and fixture runner here in `tests/` and `scripts/test-commitlint.sh`. This repository's `npm test` runs the full suite. Projects keep their own scripts and tests.
+- Keep the three conventions documents, this README and this changelog here. Each project writes its own README and lets Release Please create its changelog.
 
 What changed in each version of the conventions is in [CHANGELOG.md](CHANGELOG.md), which Release Please writes from the commits; pin a project to a [release](https://github.com/JWall-Engineering/repository-template/releases) when it needs to say which version of the conventions it follows.
 
