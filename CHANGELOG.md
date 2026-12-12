@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.7.0](https://github.com/JWall-Engineering/repository-template/compare/v0.6.0...v0.7.0) (2026-12-12)
+
+
+### ⚠ BREAKING CHANGES
+
+* **conventions:** keep setup scripts and shared tests in the template ([#30](https://github.com/JWall-Engineering/repository-template/issues/30))
+
+### Features
+
+* **conventions:** keep setup scripts and shared tests in the template ([#30](https://github.com/JWall-Engineering/repository-template/issues/30)) ([265577d](https://github.com/JWall-Engineering/repository-template/commit/265577da9d91eda45c7b28f34ee149d1702f5cd5))
+
 ## [0.6.0](https://github.com/JWall-Engineering/repository-template/compare/v0.5.0...v0.6.0) (2026-12-11)
 
 
